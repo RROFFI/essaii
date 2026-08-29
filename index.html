@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La commande hormonale de la reproduction — 3ᵉ</title>
+<style>
+  :root{
+    --blue:#1a73e8; --blue-d:#0b57d0; --red:#c0392b; --green:#1e8449;
+    --pink:#c2185b; --ink:#1f2430; --muted:#5b6472; --bg:#eef2f8;
+    --card:#ffffff; --line:#dfe5ee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55;
+  }
+  header{
+    background:linear-gradient(135deg,#1a73e8,#6f42c1);
+    color:#fff; padding:26px 18px 22px; text-align:center;
+  }
+  header h1{margin:0 0 4px; font-size:1.55rem}
+  header p{margin:0; opacity:.92; font-size:.95rem}
+  .progress-wrap{max-width:980px; margin:14px auto 0; padding:0 14px}
+  .pbar{height:9px; background:rgba(255,255,255,.3); border-radius:9px; overflow:hidden}
+  .pbar>i{display:block; height:100%; width:0; background:#fff; transition:width .4s}
+  .steps{display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:10px}
+  .steps button{
+    border:none; background:rgba(255,255,255,.18); color:#fff; cursor:pointer;
+    padding:6px 12px; border-radius:20px; font-size:.82rem; font-weight:600;
+  }
+  .steps button.active{background:#fff; color:var(--blue-d)}
+  .steps button.done{background:rgba(255,255,255,.45)}
+  main{max-width:980px; margin:0 auto; padding:18px 14px 60px}
+  section.panel{display:none; animation:fade .35s ease}
+  section.panel.show{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  h2{color:var(--blue-d); margin:6px 0 14px; font-size:1.3rem}
+  h3{color:var(--green); margin:20px 0 8px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:16px 18px; margin:14px 0; box-shadow:0 2px 8px rgba(20,40,80,.05);
+  }
+  .doc{border-left:5px solid var(--blue); background:#f4f8ff}
+  .doc h4{margin:0 0 8px; color:var(--blue-d)}
+  .retain{border-left:5px solid var(--red); background:#fff5f4}
+  .retain.green{border-left-color:var(--green); background:#f1fbf5}
+  .objectifs{border-left:5px solid var(--green); background:#f1fbf5}
+  ul{margin:6px 0; padding-left:22px}
+  .reveal-btn{
+    background:var(--blue); color:#fff; border:none; padding:9px 16px;
+    border-radius:9px; font-weight:600; cursor:pointer; font-size:.9rem; margin-top:6px;
+  }
+  .reveal-btn:hover{background:var(--blue-d)}
+  .hidden-content{display:none; margin-top:12px}
+  .hidden-content.show{display:block; animation:fade .3s}
+  .q{margin:14px 0}
+  .q .lbl{font-weight:600}
+  textarea{
+    width:100%; min-height:54px; margin-top:6px; padding:8px 10px;
+    border:1px solid var(--line); border-radius:8px; font-family:inherit; font-size:.92rem; resize:vertical;
+  }
+  .answer{
+    margin-top:8px; padding:10px 12px; border-radius:8px; background:#eafaf0;
+    border:1px dashed var(--green); display:none; font-size:.92rem;
+  }
+  .answer.show{display:block}
+  .show-ans{
+    background:none; border:1px solid var(--green); color:var(--green);
+    padding:5px 11px; border-radius:7px; cursor:pointer; font-size:.82rem; margin-top:6px;
+  }
+  /* QCM */
+  .qcm{margin-top:8px; display:flex; flex-direction:column; gap:7px}
+  .qcm .opt{
+    text-align:left; background:#f7f9fc; border:2px solid var(--line);
+    border-radius:9px; padding:9px 13px; cursor:pointer; font-size:.92rem;
+    font-family:inherit; color:var(--ink); transition:.15s; display:flex; gap:9px; align-items:center;
+  }
+  .qcm .opt:hover{border-color:var(--blue); background:#eef4ff}
+  .qcm .opt .mk{font-weight:700; flex:0 0 22px; height:22px; border-radius:50%;
+    border:2px solid #bbb; display:inline-flex; align-items:center; justify-content:center; font-size:.8rem; color:#888}
+  .qcm .opt.correct{border-color:var(--green); background:#eafaf0}
+  .qcm .opt.correct .mk{border-color:var(--green); background:var(--green); color:#fff}
+  .qcm .opt.wrong{border-color:var(--red); background:#fdecea}
+  .qcm .opt.wrong .mk{border-color:var(--red); background:var(--red); color:#fff}
+  .qcm.locked .opt{cursor:default}
+  .feedback{margin-top:8px; font-size:.9rem; padding:8px 12px; border-radius:8px; display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:#eafaf0; color:var(--green); border:1px solid var(--green)}
+  .feedback.no{background:#fdecea; color:var(--red); border:1px solid var(--red)}
+  .score-badge{display:inline-block; background:#e8f0fe; color:var(--blue-d);
+    padding:4px 12px; border-radius:20px; font-weight:600; font-size:.85rem; margin-top:8px}
+  table{border-collapse:collapse; width:100%; margin:10px 0}
+  th,td{border:1px solid var(--line); padding:8px 10px; text-align:center; font-size:.92rem}
+  th{background:#e8f0fe}
+  td input{width:90%; border:none; border-bottom:1px dashed #aaa; text-align:center; font-size:.9rem}
+  td input:focus{outline:none; border-bottom:1px solid var(--blue)}
+
+  /* schema interactif */
+  .schema-wrap{display:flex; gap:18px; flex-wrap:wrap}
+  .bank{flex:1; min-width:220px}
+  .bank .chip{
+    display:inline-block; margin:5px; padding:7px 13px; border-radius:20px;
+    background:#fff; border:2px solid var(--blue); color:var(--blue-d);
+    cursor:grab; font-weight:600; font-size:.85rem; user-select:none; touch-action:none;
+  }
+  .bank .chip.used{opacity:.35; pointer-events:none}
+  .svg-host{flex:2; min-width:300px}
+  .drop{
+    fill:#fff; stroke:#888; stroke-width:2; stroke-dasharray:5 4;
+    cursor:pointer; transition:fill .2s;
+  }
+  .drop.over{fill:#fff3cd; stroke:var(--blue)}
+  .drop.ok{stroke:var(--green); stroke-dasharray:none; fill:#eafaf0}
+  .droptext{font-size:13px; text-anchor:middle; pointer-events:none; font-weight:600}
+  .schema-msg{margin-top:10px; font-weight:600}
+  .schema-msg.win{color:var(--green)}
+
+  .nav{display:flex; justify-content:space-between; margin-top:26px}
+  .nav button{
+    background:var(--blue); color:#fff; border:none; padding:11px 20px;
+    border-radius:10px; font-weight:600; cursor:pointer; font-size:.95rem;
+  }
+  .nav button.ghost{background:#fff; color:var(--blue-d); border:1px solid var(--blue)}
+  .nav button:disabled{opacity:.4; cursor:not-allowed}
+  .pill{display:inline-block; background:#e8f0fe; color:var(--blue-d);
+    padding:2px 10px; border-radius:20px; font-size:.78rem; font-weight:600; margin-bottom:8px}
+  .tip{color:var(--muted); font-style:italic; font-size:.88rem}
+  .legend{font-size:.85rem; color:var(--muted)}
+  .final-banner{
+    background:linear-gradient(135deg,#1e8449,#1a73e8); color:#fff;
+    padding:18px; border-radius:14px; text-align:center; margin-bottom:14px;
+  }
+  @media print{
+    header .steps,.nav,.reveal-btn,.show-ans,.bank{display:none!important}
+    .hidden-content,.answer{display:block!important}
+    section.panel{display:block!important; page-break-after:always}
+    .feedback{display:block!important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧬 La commande hormonale de la reproduction</h1>
+  <p>SVT — 3ᵉ • Activité interactive • durée : 1 heure</p>
+  <div class="progress-wrap">
+    <div class="pbar"><i id="pbar"></i></div>
+    <div class="steps" id="steps"></div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ INTRO ============ -->
+  <section class="panel show" data-step="0">
+    <span class="pill">Pour commencer</span>
+    <h2>Bienvenue !</h2>
+    <div class="card objectifs">
+      <strong>🎯 Objectifs de la séance</strong>
+      <ul>
+        <li>Comprendre comment les testicules et les ovaires agissent grâce à une <b>hormone</b>.</li>
+        <li>Définir ce qu'est une hormone (organe producteur → sang → organe cible).</li>
+        <li>Découvrir que le <b>cerveau (hypophyse)</b> commande les organes reproducteurs.</li>
+        <li>Comprendre le <b>contrôle hormonal du cycle menstruel</b>.</li>
+      </ul>
+    </div>
+    <p class="tip">Avance avec le bouton « Suivant ». À chaque partie tu liras des documents,
+      tu répondras à des questions et tu construiras petit à petit ton <b>schéma fonctionnel</b>.
+      À la fin, tu obtiendras la correction complète. 🚀</p>
+  </section>
+
+  <!-- ============ PARTIE A ============ -->
+  <section class="panel" data-step="1">
+    <span class="pill">Partie A</span>
+    <h2>Les testicules produisent une hormone : la testostérone</h2>
+
+    <div class="card doc">
+      <h4>📄 Document 1 — Le coq et le chapon</h4>
+      <p>Autrefois, on castrait (= on retirait les testicules) de jeunes coqs pour
+        obtenir des « chapons ».</p>
+      <ul>
+        <li><b>Coq normal</b> : grande crête rouge, plumage coloré, il chante et se bat.</li>
+        <li><b>Chapon</b> (sans testicules) : crête petite et pâle, plumage terne, il ne chante plus.</li>
+        <li><b>Greffe</b> : si on greffe un testicule sous la peau d'un chapon, il redevient comme un coq.</li>
+      </ul>
+    </div>
+
+    <div class="card doc">
+      <h4>📄 Document 2 — Farinelli, le castrat (XVIIIᵉ s.)</h4>
+      <p>Farinelli, chanteur célèbre, a été castré enfant pour garder une voix aiguë.
+        Adulte, il n'a pas développé les caractères masculins : voix aiguë, peu de pilosité, pas de barbe.</p>
+    </div>
+
+    <div class="card">
+      <h3>❓ QCM — Partie A</h3>
+      <div class="qcm-block" data-quiz="A"></div>
+    </div>
+
+    <div class="card retain">
+      <strong>📌 À retenir — Qu'est-ce qu'une hormone ?</strong>
+      <p>Une hormone est une substance : <b>produite par un organe</b>,
+        <b>transportée par le sang</b>, et qui <b>agit à distance sur un organe cible</b>.</p>
+    </div>
+
+    <div class="card">
+      <h3>Et chez les filles ?</h3>
+      <p>Chez la fille, ce sont les <b>ovaires</b> qui produisent une hormone, les
+        <b>œstrogènes</b>, responsables des caractères sexuels féminins.</p>
+      <table>
+        <tr><th></th><th>Chez le garçon</th><th>Chez la fille</th></tr>
+        <tr><td><b>Organe producteur</b></td><td><input></td><td><input></td></tr>
+        <tr><td><b>Hormone produite</b></td><td><input></td><td><input></td></tr>
+        <tr><td><b>Caractères mis en place</b></td><td><input></td><td><input></td></tr>
+      </table>
+      <button class="show-ans" onclick="toggleAns(this)">Voir le corrigé du tableau</button>
+      <div class="answer">Garçon : testicules / testostérone / voix grave, barbe, pilosité.<br>
+        Fille : ovaires / œstrogènes / développement des seins, élargissement du bassin.</div>
+    </div>
+  </section>
+
+  <!-- ============ SCHEMA ETAPE 1 ============ -->
+  <section class="panel" data-step="2">
+    <span class="pill">Schéma — Étape 1</span>
+    <h2>Les gonades produisent une hormone</h2>
+    <p class="tip">Glisse chaque étiquette dans la bonne case (ou clique une étiquette puis une case).</p>
+    <div class="schema-wrap">
+      <div class="bank" id="bank1"></div>
+      <div class="svg-host" id="svg1"></div>
+    </div>
+    <div class="schema-msg" id="msg1"></div>
+  </section>
+
+  <!-- ============ PARTIE B ============ -->
+  <section class="panel" data-step="3">
+    <span class="pill">Partie B</span>
+    <h2>Qui commande les testicules et les ovaires ? Le cerveau !</h2>
+    <div class="card doc">
+      <h4>📄 Document 3 — Le rôle de l'hypophyse</h4>
+      <p>À la naissance, testicules et ovaires existent mais ne fonctionnent pas encore :
+        ils « démarrent » à la puberté.</p>
+      <p>Dans le cerveau, une glande, l'<b>hypophyse</b>, libère dans le sang des
+        <b>hormones hypophysaires</b> qui voyagent jusqu'aux gonades et déclenchent leur
+        fonctionnement (production de testostérone ou d'œstrogènes).</p>
+    </div>
+    <div class="card">
+      <h3>❓ QCM — Partie B</h3>
+      <div class="qcm-block" data-quiz="B"></div>
+    </div>
+  </section>
+
+  <!-- ============ SCHEMA ETAPE 2 ============ -->
+  <section class="panel" data-step="4">
+    <span class="pill">Schéma — Étape 2</span>
+    <h2>Le cerveau commande les gonades</h2>
+    <p class="tip">Ajoute le cerveau et les hormones hypophysaires.</p>
+    <div class="schema-wrap">
+      <div class="bank" id="bank2"></div>
+      <div class="svg-host" id="svg2"></div>
+    </div>
+    <div class="schema-msg" id="msg2"></div>
+  </section>
+
+  <!-- ============ PARTIE C ============ -->
+  <section class="panel" data-step="5">
+    <span class="pill">Partie C</span>
+    <h2 style="color:var(--pink)">Le contrôle hormonal du cycle menstruel</h2>
+    <div class="card doc">
+      <h4>📄 Document 4 — Le cycle de la femme (≈ 28 jours)</h4>
+      <ul>
+        <li><b>Jour 1</b> = premier jour des règles (la muqueuse utérine est éliminée).</li>
+        <li><b>Jour 14</b> ≈ <b>ovulation</b> (un ovule est libéré).</li>
+        <li>Les ovaires produisent deux hormones : <b>œstrogènes</b> et <b>progestérone</b>,
+          qui agissent sur l'<b>utérus</b>.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>📈 Graphique des hormones ovariennes</h3>
+      <div id="chart"></div>
+      <p class="legend">Survole ou observe les courbes : œstrogènes (bleu), progestérone (rouge).</p>
+    </div>
+
+    <div class="card">
+      <h3>❓ QCM — Partie C</h3>
+      <div class="qcm-block" data-quiz="C"></div>
+    </div>
+  </section>
+
+  <!-- ============ SCHEMA ETAPE 3 ============ -->
+  <section class="panel" data-step="6">
+    <span class="pill">Schéma — Étape 3</span>
+    <h2 style="color:var(--pink)">Le contrôle du cycle menstruel</h2>
+    <p class="tip">Complète : cerveau → ovaires → hormones → utérus.</p>
+    <div class="schema-wrap">
+      <div class="bank" id="bank3"></div>
+      <div class="svg-host" id="svg3"></div>
+    </div>
+    <div class="schema-msg" id="msg3"></div>
+  </section>
+
+  <!-- ============ BILAN ============ -->
+  <section class="panel" data-step="7">
+    <div class="final-banner">
+      <h2 style="color:#fff; margin:0">🏁 Bilan — le schéma fonctionnel complet</h2>
+      <p style="margin:6px 0 0">Bravo, tu as tout construit ! Voici la correction de référence.</p>
+    </div>
+    <div class="card">
+      <div id="chartFinal"></div>
+    </div>
+    <div class="card retain green">
+      <strong>✅ Ce que je dois retenir</strong>
+      <ul>
+        <li>Une hormone est produite par un organe, circule dans le <b>sang</b> et agit sur un <b>organe cible</b>.</li>
+        <li>Les <b>testicules</b> → <b>testostérone</b> → caractères masculins.</li>
+        <li>Les <b>ovaires</b> → <b>œstrogènes</b> → caractères féminins.</li>
+        <li>Le <b>cerveau (hypophyse)</b> commande testicules et ovaires par des hormones.</li>
+        <li>Œstrogènes et <b>progestérone</b> contrôlent le cycle ; leur chute déclenche les <b>règles</b>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="nav">
+    <button class="ghost" id="prev" onclick="go(-1)">← Précédent</button>
+    <button id="next" onclick="go(1)">Suivant →</button>
+  </div>
+</main>
+
+<script>
+/* ---------- QCM ---------- */
+const QUIZ={
+ A:[
+  {q:"1. Quelle différence observe-t-on entre un coq et un chapon ?",
+   opts:["Le chapon a une plus grande crête et chante davantage.",
+         "Le chapon perd ses caractères de coq : crête réduite, plumage terne, plus de chant.",
+         "Il n'y a aucune différence visible.",
+         "Le chapon pond des œufs."],
+   correct:1,
+   why:"Sans testicules, le chapon perd les caractères de coq : c'est donc le testicule qui les met en place."},
+  {q:"2. Quand on greffe un testicule à un chapon, que se passe-t-il ?",
+   opts:["Rien ne change.",
+         "Il devient une poule.",
+         "Il redevient comme un coq (crête, chant…).",
+         "Il perd ses plumes."],
+   correct:2,
+   why:"Le testicule greffé libère dans le sang une substance (la testostérone) qui agit à distance : une hormone."},
+  {q:"3. Pourquoi Farinelli n'a-t-il ni barbe ni voix grave ?",
+   opts:["Parce qu'il chantait trop.",
+         "Parce qu'il était une femme.",
+         "Parce que, castré, il ne produit pas de testostérone.",
+         "Parce qu'il était trop âgé."],
+   correct:2,
+   why:"Sans testicules, pas de testostérone : les caractères sexuels secondaires masculins n'apparaissent pas."},
+  {q:"4. Une hormone est une substance qui…",
+   opts:["reste dans l'organe qui la fabrique.",
+         "est produite par un organe, circule dans le sang et agit sur un organe cible.",
+         "se trouve uniquement dans le cerveau.",
+         "est fabriquée par les muscles pendant l'effort."],
+   correct:1,
+   why:"Définition clé : production → transport par le sang → action sur un organe cible."},
+ ],
+ B:[
+  {q:"5. Pourquoi les testicules et ovaires ne fonctionnent-ils pas dès la naissance ?",
+   opts:["Ils n'existent pas encore.",
+         "Ils attendent le signal du cerveau, donné à la puberté.",
+         "Ils sont trop petits pour toujours.",
+         "Ils fonctionnent en réalité dès la naissance."],
+   correct:1,
+   why:"Les gonades existent mais « démarrent » seulement à la puberté, sur ordre de l'hypophyse."},
+  {q:"6. Quel organe commande les testicules et les ovaires ?",
+   opts:["Le cœur","L'estomac","L'hypophyse (dans le cerveau)","Les reins"],
+   correct:2,
+   why:"L'hypophyse, petite glande du cerveau, pilote les gonades."},
+  {q:"7. Comment l'ordre de l'hypophyse arrive-t-il jusqu'aux gonades ?",
+   opts:["Par les nerfs uniquement.",
+         "Par des hormones hypophysaires transportées dans le sang.",
+         "Par les os.",
+         "Il n'y a pas de transmission."],
+   correct:1,
+   why:"L'hypophyse libère des hormones dans le sang qui voyagent jusqu'aux gonades."},
+ ],
+ C:[
+  {q:"8. Quelle hormone augmente fortement AVANT l'ovulation (J14) ?",
+   opts:["La progestérone","Les œstrogènes","L'insuline","La testostérone"],
+   correct:1,
+   why:"Le pic d'œstrogènes précède et déclenche l'ovulation."},
+  {q:"9. Quelle hormone domine APRÈS l'ovulation (2ᵉ moitié du cycle) ?",
+   opts:["Les œstrogènes seuls","La progestérone","L'adrénaline","Aucune"],
+   correct:1,
+   why:"La progestérone est surtout présente dans la phase qui suit l'ovulation."},
+  {q:"10. Que provoque la chute des deux hormones en fin de cycle ?",
+   opts:["L'ovulation","Une grossesse","Les règles (élimination de la muqueuse utérine)","Rien"],
+   correct:2,
+   why:"La chute hormonale déclenche les règles, puis un nouveau cycle recommence."},
+  {q:"11. Sur quel organe agissent les œstrogènes et la progestérone ?",
+   opts:["Le cerveau","Les poumons","L'utérus","Le foie"],
+   correct:2,
+   why:"Ces hormones ovariennes agissent sur l'utérus (la muqueuse utérine)."},
+ ],
+};
+function buildQuiz(block){
+  const key=block.dataset.quiz;
+  const data=QUIZ[key]; let score=0, answered=0;
+  data.forEach((item,qi)=>{
+    const wrap=document.createElement('div'); wrap.className='q';
+    const lab=document.createElement('div'); lab.className='lbl';
+    lab.innerHTML=item.q; wrap.appendChild(lab);
+    const qcm=document.createElement('div'); qcm.className='qcm';
+    const fb=document.createElement('div'); fb.className='feedback';
+    item.opts.forEach((opt,oi)=>{
+      const b=document.createElement('button'); b.className='opt';
+      b.innerHTML=`<span class="mk">${String.fromCharCode(65+oi)}</span><span>${opt}</span>`;
+      b.onclick=()=>{
+        if(qcm.classList.contains('locked'))return;
+        qcm.classList.add('locked');
+        answered++;
+        if(oi===item.correct){b.classList.add('correct'); score++;
+          fb.className='feedback ok show'; fb.textContent='✅ Bravo ! '+item.why;}
+        else{b.classList.add('wrong');
+          qcm.children[item.correct].classList.add('correct');
+          fb.className='feedback no show'; fb.textContent='❌ Pas tout à fait. '+item.why;}
+        if(answered===data.length){
+          const badge=document.createElement('div'); badge.className='score-badge';
+          badge.textContent=`Score de la partie ${key} : ${score} / ${data.length}`;
+          block.appendChild(badge);
+        }
+      };
+      qcm.appendChild(b);
+    });
+    wrap.appendChild(qcm); wrap.appendChild(fb); block.appendChild(wrap);
+  });
+}
+document.querySelectorAll('.qcm-block').forEach(buildQuiz);
+
+/* ---------- navigation ---------- */
+const panels=[...document.querySelectorAll('.panel')];
+const titles=['Intro','Partie A','Schéma 1','Partie B','Schéma 2','Partie C','Schéma 3','Bilan'];
+let cur=0;
+const stepsBox=document.getElementById('steps');
+titles.forEach((t,i)=>{
+  const b=document.createElement('button');
+  b.textContent=(i)+'. '+t; if(i===0)b.textContent='Intro';
+  b.onclick=()=>jump(i); stepsBox.appendChild(b);
+});
+function render(){
+  panels.forEach((p,i)=>p.classList.toggle('show',i===cur));
+  [...stepsBox.children].forEach((b,i)=>{
+    b.classList.toggle('active',i===cur);
+    b.classList.toggle('done',i<cur);
+  });
+  document.getElementById('pbar').style.width=(cur/(panels.length-1)*100)+'%';
+  document.getElementById('prev').disabled=cur===0;
+  const nx=document.getElementById('next');
+  nx.textContent= cur===panels.length-1 ? '✔ Terminé' : 'Suivant →';
+  nx.disabled = cur===panels.length-1;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function go(d){cur=Math.min(panels.length-1,Math.max(0,cur+d));render();}
+function jump(i){cur=i;render();}
+function toggleAns(btn){btn.nextElementSibling.classList.toggle('show');}
+
+/* ---------- schémas interactifs (drag & drop + clic) ---------- */
+function buildSchema(svgId,bankId,msgId,boxes,W,H){
+  const host=document.getElementById(svgId);
+  const bank=document.getElementById(bankId);
+  let selected=null, placed={};
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.setAttribute('width','100%');
+  host.appendChild(svg);
+
+  // arrows first
+  boxes.arrows.forEach(a=>{
+    const l=document.createElementNS(svg.namespaceURI,'line');
+    l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);
+    l.setAttribute('x2',a[2]);l.setAttribute('y2',a[3]);
+    l.setAttribute('stroke',a[4]||'#c0392b');l.setAttribute('stroke-width','3');
+    l.setAttribute('marker-end',`url(#arr_${svgId})`);
+    svg.appendChild(l);
+    if(a[5]){const t=document.createElementNS(svg.namespaceURI,'text');
+      t.setAttribute('x',(a[0]+a[2])/2+(a[6]||0));t.setAttribute('y',(a[1]+a[3])/2-4);
+      t.setAttribute('text-anchor','middle');t.setAttribute('font-size','11');
+      t.setAttribute('font-style','italic');t.setAttribute('fill',a[4]||'#c0392b');
+      t.textContent=a[5];svg.appendChild(t);}
+  });
+  const defs=document.createElementNS(svg.namespaceURI,'defs');
+  defs.innerHTML=`<marker id="arr_${svgId}" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c0392b"/></marker>`;
+  svg.appendChild(defs);
+
+  // drop zones
+  const dropEls={};
+  boxes.zones.forEach(z=>{
+    const r=document.createElementNS(svg.namespaceURI,'rect');
+    r.setAttribute('x',z.x);r.setAttribute('y',z.y);
+    r.setAttribute('width',z.w);r.setAttribute('height',z.h);
+    r.setAttribute('rx','10');r.setAttribute('class','drop');
+    r.dataset.key=z.key; svg.appendChild(r);
+    const t=document.createElementNS(svg.namespaceURI,'text');
+    t.setAttribute('x',z.x+z.w/2);t.setAttribute('y',z.y+z.h/2+5);
+    t.setAttribute('class','droptext');t.setAttribute('fill','#999');
+    t.textContent='?'; svg.appendChild(t);
+    dropEls[z.key]={rect:r,txt:t,zone:z};
+    r.addEventListener('click',()=>{ if(selected){tryPlace(z.key,selected);} });
+    r.addEventListener('dragover',e=>{e.preventDefault();r.classList.add('over');});
+    r.addEventListener('dragleave',()=>r.classList.remove('over'));
+    r.addEventListener('drop',e=>{e.preventDefault();r.classList.remove('over');
+      const lab=e.dataTransfer.getData('text');tryPlace(z.key,lab);});
+  });
+
+  // chips
+  const labels=boxes.zones.map(z=>z.answer);
+  shuffle(labels).forEach(lab=>{
+    const c=document.createElement('span');
+    c.className='chip';c.textContent=lab;c.draggable=true;c.dataset.label=lab;
+    c.addEventListener('dragstart',e=>e.dataTransfer.setData('text',lab));
+    c.addEventListener('click',()=>{
+      [...bank.children].forEach(x=>x.style.outline='');
+      selected=lab; c.style.outline='3px solid #ffc107';
+    });
+    bank.appendChild(c);
+  });
+
+  function tryPlace(key,label){
+    const zoneAns=dropEls[key].zone.answer;
+    if(label===zoneAns){
+      placed[key]=label;
+      dropEls[key].txt.textContent=label;
+      dropEls[key].txt.setAttribute('fill','#1e3a5f');
+      wrapText(dropEls[key].txt,label,dropEls[key].zone.w-10);
+      dropEls[key].rect.classList.add('ok');
+      // mark chip used
+      [...bank.children].forEach(c=>{if(c.dataset.label===label)c.classList.add('used');});
+      selected=null;[...bank.children].forEach(x=>x.style.outline='');
+      checkDone();
+    }else{
+      document.getElementById(msgId).textContent='❌ Ce n\'est pas la bonne case, réessaie.';
+      document.getElementById(msgId).className='schema-msg';
+    }
+  }
+  function checkDone(){
+    if(Object.keys(placed).length===boxes.zones.length){
+      const m=document.getElementById(msgId);
+      m.textContent='✅ Bravo, schéma complété ! Tu peux passer à la suite.';
+      m.className='schema-msg win';
+    }
+  }
+}
+function wrapText(t,str,maxw){
+  // simple: split on first space if long
+  const cx=t.getAttribute('x');
+  t.textContent='';
+  const words=str.split(' ');
+  if(str.length<14){t.textContent=str;return;}
+  const mid=Math.ceil(words.length/2);
+  const l1=words.slice(0,mid).join(' '),l2=words.slice(mid).join(' ');
+  const y=parseFloat(t.getAttribute('y'));
+  const s1=document.createElementNS(t.namespaceURI,'tspan');
+  s1.setAttribute('x',cx);s1.setAttribute('dy','-6');s1.textContent=l1;
+  const s2=document.createElementNS(t.namespaceURI,'tspan');
+  s2.setAttribute('x',cx);s2.setAttribute('dy','15');s2.textContent=l2;
+  t.appendChild(s1);t.appendChild(s2);
+}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* schema 1 */
+buildSchema('svg1','bank1','msg1',{
+  zones:[
+    {key:'g',x:20,y:20,w:160,h:60,answer:'Testicules'},
+    {key:'o',x:320,y:20,w:160,h:60,answer:'Ovaires'},
+    {key:'gc',x:20,y:170,w:160,h:60,answer:'Caractères masculins'},
+    {key:'oc',x:320,y:170,w:160,h:60,answer:'Caractères féminins'},
+  ],
+  arrows:[[100,80,100,170,'#1a73e8','testostérone',55],
+          [400,80,400,170,'#c2185b','œstrogènes',55]]
+},500,250);
+
+/* schema 2 */
+buildSchema('svg2','bank2','msg2',{
+  zones:[
+    {key:'cer',x:170,y:10,w:160,h:55,answer:'Cerveau (hypophyse)'},
+    {key:'g',x:20,y:130,w:150,h:55,answer:'Testicules'},
+    {key:'o',x:330,y:130,w:150,h:55,answer:'Ovaires'},
+    {key:'gc',x:20,y:250,w:150,h:55,answer:'Testostérone'},
+    {key:'oc',x:330,y:250,w:150,h:55,answer:'Œstrogènes'},
+  ],
+  arrows:[[210,65,110,130,'#c0392b','hormones hypoph.',-30],
+          [290,65,400,130,'#c0392b','hormones hypoph.',30],
+          [95,185,95,250,'#1a73e8','',0],
+          [405,185,405,250,'#c2185b','',0]]
+},500,320);
+
+/* schema 3 */
+buildSchema('svg3','bank3','msg3',{
+  zones:[
+    {key:'cer',x:160,y:10,w:180,h:50,answer:'Cerveau (hypophyse)'},
+    {key:'ov',x:170,y:110,w:160,h:50,answer:'Ovaires'},
+    {key:'h1',x:10,y:210,w:170,h:55,answer:'Œstrogènes'},
+    {key:'h2',x:320,y:210,w:170,h:55,answer:'Progestérone'},
+    {key:'ut',x:160,y:300,w:180,h:50,answer:'Utérus'},
+  ],
+  arrows:[[250,60,250,110,'#c0392b','',0],
+          [200,160,95,210,'#c2185b','',0],
+          [300,160,405,210,'#c2185b','',0],
+          [95,265,200,300,'#1e8449','',0],
+          [405,265,300,300,'#1e8449','',0]]
+},500,365);
+
+/* ---------- graphique du cycle (SVG) ---------- */
+function cycleChart(hostId){
+  const W=560,H=300,m={l:48,r:16,t:24,b:40};
+  const days=[...Array(141)].map((_,i)=>i*0.2);
+  const g=(x,mu,s,a)=>a*Math.exp(-((x-mu)**2)/(2*s*s));
+  const oe=x=>g(x,13,2,9)+g(x,21,4,5)+1;
+  const pr=x=>g(x,22,4,9)+0.3;
+  const xpos=d=>m.l+(d/28)*(W-m.l-m.r);
+  const ypos=v=>H-m.b-(v/11)*(H-m.t-m.b);
+  const path=f=>'M'+days.map(d=>`${xpos(d).toFixed(1)},${ypos(f(d)).toFixed(1)}`).join(' L');
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+  // regles zone
+  s+=`<rect x="${xpos(0)}" y="${m.t}" width="${xpos(5)-xpos(0)}" height="${H-m.t-m.b}" fill="#ffd6d6" opacity=".5"/>`;
+  s+=`<text x="${xpos(2.5)}" y="${H-m.b-6}" font-size="10" fill="#990000" text-anchor="middle">Règles</text>`;
+  // axes
+  s+=`<line x1="${m.l}" y1="${H-m.b}" x2="${W-m.r}" y2="${H-m.b}" stroke="#333"/>`;
+  s+=`<line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H-m.b}" stroke="#333"/>`;
+  for(let d=0;d<=28;d+=4){s+=`<line x1="${xpos(d)}" y1="${H-m.b}" x2="${xpos(d)}" y2="${H-m.b+4}" stroke="#333"/><text x="${xpos(d)}" y="${H-m.b+16}" font-size="9" text-anchor="middle">${d}</text>`;}
+  // ovulation
+  s+=`<line x1="${xpos(14)}" y1="${m.t}" x2="${xpos(14)}" y2="${H-m.b}" stroke="#888" stroke-dasharray="4 3"/>`;
+  s+=`<text x="${xpos(14)}" y="${m.t-6}" font-size="9" fill="#666" text-anchor="middle">Ovulation (J14)</text>`;
+  // courbes
+  s+=`<path d="${path(oe)}" fill="none" stroke="#1f77b4" stroke-width="2.6"/>`;
+  s+=`<path d="${path(pr)}" fill="none" stroke="#d62728" stroke-width="2.6"/>`;
+  // labels axes
+  s+=`<text x="${(W)/2}" y="${H-4}" font-size="10" text-anchor="middle">Jours du cycle</text>`;
+  s+=`<text transform="translate(12,${H/2}) rotate(-90)" font-size="10" text-anchor="middle">Taux dans le sang</text>`;
+  // legend
+  s+=`<rect x="${W-150}" y="${m.t}" width="12" height="3" fill="#1f77b4"/><text x="${W-134}" y="${m.t+4}" font-size="10">Œstrogènes</text>`;
+  s+=`<rect x="${W-150}" y="${m.t+16}" width="12" height="3" fill="#d62728"/><text x="${W-134}" y="${m.t+20}" font-size="10">Progestérone</text>`;
+  s+='</svg>';
+  document.getElementById(hostId).innerHTML=s;
+}
+cycleChart('chart');
+cycleChart('chartFinal');
+
+render();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0660cc6ba5cf8b2',t:'MTc4MDU2NjgwMA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
